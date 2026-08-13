@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@veloboard/ui/components/button";
 import { Input } from "@veloboard/ui/components/input";
 import { Label } from "@veloboard/ui/components/label";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { type FormEvent, useCallback, useState } from "react";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -19,6 +21,11 @@ export default function SignInForm({
 		from: "/",
 	});
 	const { isPending } = authClient.useSession();
+	const [showPassword, setShowPassword] = useState(false);
+
+	const toggleShowPassword = useCallback(() => {
+		setShowPassword((prev) => !prev);
+	}, []);
 
 	const form = useForm({
 		defaultValues: {
@@ -33,56 +40,79 @@ export default function SignInForm({
 				},
 				{
 					onError: (error) => {
-						toast.error(error.error.message || error.error.statusText);
+						toast.error(error.error.message || error.error.statusText || "Failed to sign in");
 					},
 					onSuccess: () => {
 						navigate({
 							to: "/dashboard",
 						});
-						toast.success("Sign in successful");
+						toast.success("Welcome back to VeloBoard!");
 					},
 				}
 			);
 		},
 		validators: {
 			onSubmit: z.object({
-				email: z.email("Invalid email address"),
+				email: z.string().email("Please enter a valid email address"),
 				password: z.string().min(8, "Password must be at least 8 characters"),
 			}),
 		},
 	});
 
+	const handleSubmit = useCallback(
+		(e: FormEvent<HTMLFormElement>) => {
+			e.preventDefault();
+			e.stopPropagation();
+			form.handleSubmit();
+		},
+		[form]
+	);
+
 	if (isPending) {
-		return <Loader />;
+		return (
+			<div className="flex h-64 items-center justify-center">
+				<Loader />
+			</div>
+		);
 	}
 
 	return (
-		<div className="mx-auto mt-10 w-full max-w-md p-6">
-			<h1 className="mb-6 text-center font-bold text-3xl">Welcome Back</h1>
+		<div className="w-full">
+			<div className="mb-6 text-center">
+				<h1 className="font-semibold text-2xl text-ink tracking-tight">
+					Welcome back
+				</h1>
+				<p className="mt-1.5 text-slate text-sm">
+					Enter your credentials to access your agile workspaces
+				</p>
+			</div>
 
-			<form
-				className="space-y-4"
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
+			<form className="space-y-4" onSubmit={handleSubmit}>
 				<div>
 					<form.Field name="email">
 						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>Email</Label>
-								<Input
-									id={field.name}
-									name={field.name}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									type="email"
-									value={field.state.value}
-								/>
+							<div className="space-y-1.5">
+								<Label className="font-medium text-charcoal text-xs" htmlFor={field.name}>
+									Email address
+								</Label>
+								<div className="relative flex items-center">
+									<Mail className="absolute left-3.5 size-4 text-slate/70 pointer-events-none" />
+									<Input
+										autoCapitalize="none"
+										autoComplete="email"
+										autoCorrect="off"
+										className="pl-10"
+										id={field.name}
+										name={field.name}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="you@company.com"
+										type="email"
+										value={field.state.value}
+									/>
+								</div>
 								{field.state.meta.errors.map((error) => (
-									<p className="text-red-500" key={error?.message}>
+									<p className="text-brand-red-dark text-xs font-medium" key={error?.message}>
 										{error?.message}
 									</p>
 								))}
@@ -94,18 +124,41 @@ export default function SignInForm({
 				<div>
 					<form.Field name="password">
 						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>Password</Label>
-								<Input
-									id={field.name}
-									name={field.name}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-									type="password"
-									value={field.state.value}
-								/>
+							<div className="space-y-1.5">
+								<div className="flex items-center justify-between">
+									<Label className="font-medium text-charcoal text-xs" htmlFor={field.name}>
+										Password
+									</Label>
+								</div>
+								<div className="relative flex items-center">
+									<Lock className="absolute left-3.5 size-4 text-slate/70 pointer-events-none" />
+									<Input
+										autoComplete="current-password"
+										className="pl-10 pr-10"
+										id={field.name}
+										name={field.name}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+										placeholder="••••••••"
+										type={showPassword ? "text" : "password"}
+										value={field.state.value}
+									/>
+									<button
+										aria-label={showPassword ? "Hide password" : "Show password"}
+										className="absolute right-3 text-slate/70 transition-colors hover:text-ink cursor-pointer focus:outline-none"
+										onClick={toggleShowPassword}
+										tabIndex={-1}
+										type="button"
+									>
+										{showPassword ? (
+											<EyeOff className="size-4" />
+										) : (
+											<Eye className="size-4" />
+										)}
+									</button>
+								</div>
 								{field.state.meta.errors.map((error) => (
-									<p className="text-red-500" key={error?.message}>
+									<p className="text-brand-red-dark text-xs font-medium" key={error?.message}>
 										{error?.message}
 									</p>
 								))}
@@ -114,28 +167,43 @@ export default function SignInForm({
 					</form.Field>
 				</div>
 
-				<form.Subscribe
-					selector={(state) => ({
-						canSubmit: state.canSubmit,
-						isSubmitting: state.isSubmitting,
-					})}
-				>
-					{({ canSubmit, isSubmitting }) => (
-						<Button
-							className="w-full"
-							disabled={!canSubmit || isSubmitting}
-							type="submit"
-						>
-							{isSubmitting ? "Submitting..." : "Sign In"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<div className="pt-2">
+					<form.Subscribe
+						selector={(state) => ({
+							canSubmit: state.canSubmit,
+							isSubmitting: state.isSubmitting,
+						})}
+					>
+						{({ canSubmit, isSubmitting }) => (
+							<Button
+								className="w-full h-11 rounded-full font-medium text-sm transition-transform active:scale-[0.99] shadow-elevation-1"
+								disabled={!canSubmit || isSubmitting}
+								type="submit"
+								variant="primary"
+							>
+								{isSubmitting ? (
+									<>
+										<Loader2 className="mr-2 size-4 animate-spin" />
+										Signing in...
+									</>
+								) : (
+									"Sign in to VeloBoard"
+								)}
+							</Button>
+						)}
+					</form.Subscribe>
+				</div>
 			</form>
 
-			<div className="mt-4 text-center">
-				<Button onClick={onSwitchToSignUp} variant="link">
-					Need an account? Sign Up
-				</Button>
+			<div className="mt-6 text-center text-slate text-xs">
+				<span>Don't have an account yet? </span>
+				<button
+					className="font-medium text-brand-blue hover:underline cursor-pointer inline-flex items-center gap-0.5 ml-1"
+					onClick={onSwitchToSignUp}
+					type="button"
+				>
+					Sign up for free
+				</button>
 			</div>
 		</div>
 	);

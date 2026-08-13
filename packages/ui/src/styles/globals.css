@@ -58,15 +58,7 @@
 	--color-brand-red: #fef2f2;
 	--color-brand-red-dark: #dc2626;
 
-	/* Spacing Scale (4px base) */
-	--spacing-xxs: 4px;
-	--spacing-xs: 8px;
-	--spacing-sm: 12px;
-	--spacing-md: 16px;
-	--spacing-lg: 20px;
-	--spacing-xl: 24px;
-	--spacing-xxl: 32px;
-	--spacing-xxxl: 40px;
+	/* Spacing Scale (Section & Hero specific) */
 	--spacing-section-sm: 48px;
 	--spacing-section: 64px;
 	--spacing-section-lg: 96px;
@@ -149,6 +141,20 @@
 	--sidebar-accent-foreground: #050038;
 	--sidebar-border: #e5e7eb;
 	--sidebar-ring: #4262ff;
+
+	/* DESIGN.md Spacing CSS Variables */
+	--spacing-xxs: 4px;
+	--spacing-xs: 8px;
+	--spacing-sm: 12px;
+	--spacing-md: 16px;
+	--spacing-lg: 20px;
+	--spacing-xl: 24px;
+	--spacing-xxl: 32px;
+	--spacing-xxxl: 40px;
+	--spacing-section-sm: 48px;
+	--spacing-section: 64px;
+	--spacing-section-lg: 96px;
+	--spacing-hero: 120px;
 }
 
 .dark {
