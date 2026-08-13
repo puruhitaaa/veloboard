@@ -1,23 +1,43 @@
 import { Link } from "@tanstack/react-router";
 import { Avatar } from "@veloboard/ui/components/avatar";
 import { Button } from "@veloboard/ui/components/button";
-import { ChevronLeft, Filter, Keyboard, Plus, Radio } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@veloboard/ui/components/dropdown-menu";
+import {
+	ChevronLeft,
+	Filter,
+	Keyboard,
+	MoreHorizontal,
+	Pencil,
+	Plus,
+	Radio,
+	Trash2,
+} from "lucide-react";
 import type { PresenceUser } from "../../hooks/use-board-socket";
 
 interface BoardHeaderProps {
 	activeFiltersCount: number;
 	board: {
+		description?: string | null;
 		id: string;
 		title: string;
-		description?: string | null;
 		workspaceId: string;
 	};
 	isFiltersOpen: boolean;
 	isSocketConnected: boolean;
 	onOpenAddColumn: () => void;
+	onOpenDeleteBoard?: () => void;
+	onOpenEditBoard?: () => void;
 	onOpenHotkeys: () => void;
 	onToggleFilters: () => void;
 	presenceUsers: PresenceUser[];
+	userRole?: string;
 }
 
 export function BoardHeader({
@@ -26,10 +46,15 @@ export function BoardHeader({
 	isSocketConnected,
 	isFiltersOpen,
 	activeFiltersCount,
+	userRole,
 	onToggleFilters,
 	onOpenHotkeys,
 	onOpenAddColumn,
+	onOpenEditBoard,
+	onOpenDeleteBoard,
 }: BoardHeaderProps) {
+	const canEdit = userRole !== "viewer";
+	const canDelete = ["owner", "admin"].includes(userRole || "");
 	return (
 		<div className="flex flex-col gap-4 border-hairline border-b bg-canvas px-6 py-4">
 			<div className="flex flex-wrap items-center justify-between gap-4">
@@ -64,6 +89,45 @@ export function BoardHeader({
 								/>
 								<span>{isSocketConnected ? "Live Sync" : "Connecting..."}</span>
 							</span>
+
+							{(canEdit || canDelete) && (
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										render={
+											<button
+												aria-label="Board settings"
+												className="rounded-full p-1 text-slate transition-colors hover:bg-surface hover:text-ink focus:outline-none"
+												type="button"
+											>
+												<MoreHorizontal className="size-4" />
+											</button>
+										}
+									/>
+									<DropdownMenuContent align="start" className="w-48 bg-card">
+										<DropdownMenuGroup>
+											{canEdit && onOpenEditBoard && (
+												<DropdownMenuItem onClick={onOpenEditBoard}>
+													<Pencil className="mr-2 size-3.5" />
+													<span>Edit Board</span>
+												</DropdownMenuItem>
+											)}
+											{canDelete && onOpenDeleteBoard && (
+												<>
+													{canEdit && <DropdownMenuSeparator />}
+													<DropdownMenuItem
+														className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+														onClick={onOpenDeleteBoard}
+														variant="destructive"
+													>
+														<Trash2 className="mr-2 size-3.5" />
+														<span>Delete Board</span>
+													</DropdownMenuItem>
+												</>
+											)}
+										</DropdownMenuGroup>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							)}
 						</div>
 						{board.description && (
 							<p className="text-slate text-xs">{board.description}</p>

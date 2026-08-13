@@ -1,10 +1,14 @@
 import {
 	closestCorners,
+	type CollisionDetection,
 	DndContext,
 	type DragEndEvent,
 	type DragOverEvent,
 	type DragStartEvent,
+	getFirstCollision,
+	pointerWithin,
 	PointerSensor,
+	rectIntersection,
 	useSensor,
 	useSensors,
 } from "@dnd-kit/core";
@@ -13,7 +17,7 @@ import {
 	SortableContext,
 } from "@dnd-kit/sortable";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LexoRank } from "../../utils/lexorank";
 import { orpc } from "../../utils/orpc";
@@ -40,6 +44,7 @@ interface KanbanBoardProps {
 	onBroadcastEvent?: (event: any) => void;
 	onSelectCardId?: (cardId: string | null) => void;
 	selectedCardId?: string | null;
+	userRole?: string;
 	workspaceMembers?: Array<{
 		id: string;
 		name: string;
@@ -56,6 +61,7 @@ export function KanbanBoard({
 	workspaceMembers = [],
 	filters,
 	activeEditingUsersMap = {},
+	userRole,
 	onBroadcastEditCard,
 	onBroadcastEvent,
 	selectedCardId,
@@ -96,7 +102,7 @@ export function KanbanBoard({
 	// Mutations
 	const moveCardMutation = useMutation({
 		...orpc.cards.move.mutationOptions(),
-		onError: (err: any, vars, context: any) => {
+		onError: (err: any, _vars, context: any) => {
 			toast.error(err.message || "Failed to move card");
 			// Rollback cards state
 			if (context?.prevCards) {
@@ -104,6 +110,10 @@ export function KanbanBoard({
 			}
 		},
 		onSuccess: (data) => {
+			queryClient.invalidateQueries({
+				queryKey: orpc.boards.getById.queryOptions({ input: { id: boardId } })
+					.queryKey,
+			});
 			onBroadcastEvent?.({
 				boardId,
 				cardId: data.card.id,
@@ -146,6 +156,33 @@ export function KanbanBoard({
 			});
 		},
 	});
+
+	const deleteColumnMutation = useMutation({
+		...orpc.columns.delete.mutationOptions(),
+		onError: (err: any) => {
+			toast.error(err.message || "Failed to delete column");
+		},
+		onSuccess: (_, vars) => {
+			toast.success("Column deleted");
+			setColumns((prev) => prev.filter((c) => c.id !== vars.id));
+			setCards((prev) => prev.filter((c) => c.columnId !== vars.id));
+			queryClient.invalidateQueries({
+				queryKey: orpc.boards.getById.queryOptions({ input: { id: boardId } })
+					.queryKey,
+			});
+			onBroadcastEvent?.({
+				boardId,
+				columnId: vars.id,
+				type: "COLUMN_DELETED",
+			});
+		},
+	});
+
+	const handleDeleteColumn = (columnId: string) => {
+		deleteColumnMutation.mutate({ id: columnId });
+	};
+
+	const canDeleteColumn = ["owner", "admin"].includes(userRole || "");
 
 	const handleAddCard = (columnId: string, title: string) => {
 		createCardMutation.mutate({
@@ -199,6 +236,27 @@ export function KanbanBoard({
 		...c,
 		activeEditingUsers: activeEditingUsersMap[c.id] || [],
 	}));
+
+	const customCollisionDetection: CollisionDetection = useCallback(
+		(args) => {
+			if (activeColumn) {
+				return closestCorners(args);
+			}
+
+			const pointerCollisions = pointerWithin(args);
+			if (pointerCollisions.length > 0) {
+				return pointerCollisions;
+			}
+
+			const rectCollisions = rectIntersection(args);
+			if (rectCollisions.length > 0) {
+				return rectCollisions;
+			}
+
+			return closestCorners(args);
+		},
+		[activeColumn]
+	);
 
 	const handleDragStart = (event: DragStartEvent) => {
 		const { active } = event;
@@ -325,28 +383,62 @@ export function KanbanBoard({
 				return;
 			}
 
-			// Target column is determined by activeCardObj.columnId after dragOver
-			const targetColumnId = activeCardObj.columnId;
-			const columnCards = cards.filter((c) => c.columnId === targetColumnId);
+			// Target column is determined by over card / column or activeCardObj
+			let targetColumnId = activeCardObj.columnId;
+			if (over.data.current?.type === "Card") {
+				targetColumnId = over.data.current.card.columnId;
+			} else if (over.data.current?.type === "Column") {
+				targetColumnId = String(over.id);
+			}
 
-			const targetIndex = columnCards.findIndex((c) => c.id === activeId);
+			// All cards in target column except activeCard, sorted by positionRank
+			const targetColumnCards = cards
+				.filter((c) => c.columnId === targetColumnId && c.id !== activeId)
+				.sort((a, b) => (a.positionRank < b.positionRank ? -1 : 1));
 
-			const prevRank =
-				targetIndex > 0 ? columnCards[targetIndex - 1]?.positionRank : null;
-			const nextRank =
-				targetIndex < columnCards.length - 1
-					? columnCards[targetIndex + 1]?.positionRank
-					: null;
+			let insertIndex = targetColumnCards.length;
+			if (over.data.current?.type === "Card") {
+				const overCardIndex = targetColumnCards.findIndex(
+					(c) => c.id === overId
+				);
+				if (overCardIndex !== -1) {
+					const isBelowOverItem =
+						active.rect.current.translated &&
+						over.rect &&
+						active.rect.current.translated.top >
+							over.rect.top + over.rect.height / 2;
+					insertIndex = isBelowOverItem ? overCardIndex + 1 : overCardIndex;
+				}
+			} else if (over.data.current?.type === "Column") {
+				insertIndex = targetColumnCards.length;
+			}
 
-			const newRank = LexoRank.between(prevRank, nextRank);
+			let newRank: string;
+			if (targetColumnCards.length === 0) {
+				newRank = LexoRank.initial(0);
+			} else if (insertIndex <= 0) {
+				newRank = LexoRank.between(null, targetColumnCards[0].positionRank);
+			} else if (insertIndex >= targetColumnCards.length) {
+				newRank = LexoRank.between(
+					targetColumnCards[targetColumnCards.length - 1].positionRank,
+					null
+				);
+			} else {
+				newRank = LexoRank.between(
+					targetColumnCards[insertIndex - 1].positionRank,
+					targetColumnCards[insertIndex].positionRank
+				);
+			}
 
 			// Snapshot current cards for rollback
 			const prevCards = [...cards];
 
-			// Optimistically set new rank
+			// Optimistically set new rank & columnId
 			setCards((prev) =>
 				prev.map((c) =>
-					c.id === activeId ? { ...c, positionRank: newRank } : c
+					c.id === activeId
+						? { ...c, columnId: targetColumnId, positionRank: newRank }
+						: c
 				)
 			);
 
@@ -370,7 +462,7 @@ export function KanbanBoard({
 	return (
 		<div className="flex h-full flex-1 overflow-x-auto p-6">
 			<DndContext
-				collisionDetection={closestCorners}
+				collisionDetection={customCollisionDetection}
 				onDragEnd={handleDragEnd}
 				onDragOver={handleDragOver}
 				onDragStart={handleDragStart}
@@ -396,6 +488,9 @@ export function KanbanBoard({
 										setDrawerCard(c);
 										onSelectCardId?.(c.id);
 									}}
+									onDeleteColumn={
+										canDeleteColumn ? handleDeleteColumn : undefined
+									}
 								/>
 							);
 						})}

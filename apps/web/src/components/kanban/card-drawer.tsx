@@ -1,4 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogPopup,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@veloboard/ui/components/alert-dialog";
 import { Avatar } from "@veloboard/ui/components/avatar";
 import { Button } from "@veloboard/ui/components/button";
 import { Input } from "@veloboard/ui/components/input";
@@ -60,6 +71,30 @@ export function CardDrawer({
 		return null;
 	}
 
+	return (
+		<CardDrawerInner
+			boardLabels={boardLabels}
+			card={card}
+			columns={columns}
+			onBroadcastEditCard={onBroadcastEditCard}
+			onCardDeleted={onCardDeleted}
+			onCardUpdated={onCardUpdated}
+			onClose={onClose}
+			workspaceMembers={workspaceMembers}
+		/>
+	);
+}
+
+function CardDrawerInner({
+	card,
+	onClose,
+	workspaceMembers = [],
+	boardLabels = [],
+	columns = [],
+	onCardUpdated,
+	onCardDeleted,
+	onBroadcastEditCard,
+}: Omit<CardDrawerProps, "isOpen"> & { card: KanbanCardData }) {
 	const queryClient = useQueryClient();
 
 	// Local state for instant editing
@@ -73,6 +108,11 @@ export function CardDrawer({
 	const [newChecklistTitle, setNewChecklistTitle] = useState("");
 	const [isAddingChecklist, setIsAddingChecklist] = useState(false);
 	const [newItemText, setNewItemText] = useState<Record<string, string>>({});
+	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+	const [deletingChecklist, setDeletingChecklist] = useState<{
+		id: string;
+		title: string;
+	} | null>(null);
 
 	useEffect(() => {
 		setTitle(card.title);
@@ -257,18 +297,42 @@ export function CardDrawer({
 					</div>
 
 					<div className="flex items-center gap-2">
-						<Button
-							onClick={() => {
-								if (confirm("Are you sure you want to delete this card?")) {
-									deleteCardMutation.mutate({ id: card.id });
-								}
-							}}
-							size="sm"
-							variant="destructive"
+						<AlertDialog
+							onOpenChange={setIsDeleteDialogOpen}
+							open={isDeleteDialogOpen}
 						>
-							<Trash2 className="size-3.5" />
-							<span>Delete</span>
-						</Button>
+							<AlertDialogTrigger
+								render={
+									<Button size="sm" variant="destructive">
+										<Trash2 className="size-3.5" />
+										<span>Delete</span>
+									</Button>
+								}
+							/>
+							<AlertDialogPopup className="max-w-md">
+								<AlertDialogHeader>
+									<AlertDialogTitle>Delete task card?</AlertDialogTitle>
+									<AlertDialogDescription>
+										Are you sure you want to delete{" "}
+										<span className="font-semibold text-ink dark:text-white">
+											&ldquo;{card.title}&rdquo;
+										</span>
+										? This action cannot be undone and will permanently remove
+										this card.
+									</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogAction
+										onClick={() => {
+											deleteCardMutation.mutate({ id: card.id });
+										}}
+									>
+										Delete card
+									</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogPopup>
+						</AlertDialog>
 						<button
 							className="rounded-full p-1.5 text-slate transition-colors hover:bg-surface hover:text-ink"
 							onClick={onClose}
@@ -529,9 +593,13 @@ export function CardDrawer({
 														{completed}/{total} ({pct}%)
 													</span>
 													<button
+														aria-label="Delete checklist"
 														className="text-steel transition-colors hover:text-rose-600"
 														onClick={() =>
-															deleteChecklistMutation.mutate({ id: cl.id })
+															setDeletingChecklist({
+																id: cl.id,
+																title: cl.title,
+															})
 														}
 														type="button"
 													>
@@ -614,6 +682,45 @@ export function CardDrawer({
 						) : (
 							<p className="text-slate text-xs">No checklists added yet.</p>
 						)}
+
+						{/* Checklist Deletion Confirmation Dialog */}
+						<AlertDialog
+							onOpenChange={(open) => {
+								if (!open) {
+									setDeletingChecklist(null);
+								}
+							}}
+							open={deletingChecklist !== null}
+						>
+							<AlertDialogPopup className="max-w-md">
+								<AlertDialogHeader>
+									<AlertDialogTitle>Delete checklist?</AlertDialogTitle>
+									<AlertDialogDescription>
+										Are you sure you want to delete{" "}
+										<span className="font-semibold text-ink dark:text-white">
+											&ldquo;{deletingChecklist?.title}&rdquo;
+										</span>
+										? All items inside this checklist will be permanently
+										removed.
+									</AlertDialogDescription>
+								</AlertDialogHeader>
+								<AlertDialogFooter>
+									<AlertDialogCancel>Cancel</AlertDialogCancel>
+									<AlertDialogAction
+										onClick={() => {
+											if (deletingChecklist) {
+												deleteChecklistMutation.mutate({
+													id: deletingChecklist.id,
+												});
+												setDeletingChecklist(null);
+											}
+										}}
+									>
+										Delete checklist
+									</AlertDialogAction>
+								</AlertDialogFooter>
+							</AlertDialogPopup>
+						</AlertDialog>
 					</div>
 
 					{/* Activity & Comments Feed */}

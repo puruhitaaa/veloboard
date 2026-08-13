@@ -1,5 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogPopup,
+	AlertDialogTitle,
+} from "@veloboard/ui/components/alert-dialog";
 import { Button } from "@veloboard/ui/components/button";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +20,7 @@ import {
 } from "../../components/kanban/agile-filters";
 import { BoardHeader } from "../../components/kanban/board-header";
 import { CreateColumnDialog } from "../../components/kanban/create-column-dialog";
+import { EditBoardDialog } from "../../components/kanban/edit-board-dialog";
 import { HotkeysDialog } from "../../components/kanban/hotkeys-dialog";
 import { KanbanBoard } from "../../components/kanban/kanban-board";
 import { useBoardSocket } from "../../hooks/use-board-socket";
@@ -23,6 +34,7 @@ function BoardRouteComponent() {
 	const { boardId } = Route.useParams();
 	const { session } = Route.useRouteContext();
 	const queryClient = useQueryClient();
+	const navigate = useNavigate();
 
 	const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -56,9 +68,11 @@ function BoardRouteComponent() {
 	// Dialogs
 	const [isHotkeysOpen, setIsHotkeysOpen] = useState(false);
 	const [isAddColumnOpen, setIsAddColumnOpen] = useState(false);
+	const [isEditBoardOpen, setIsEditBoardOpen] = useState(false);
+	const [isDeleteBoardOpen, setIsDeleteBoardOpen] = useState(false);
 	const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
-	// Create Column Mutation
+	// Mutations
 	const createColumnMutation = useMutation({
 		...orpc.columns.create.mutationOptions(),
 		onError: (err: any) => {
@@ -75,6 +89,41 @@ function BoardRouteComponent() {
 				column: newCol,
 				type: "COLUMN_CREATED",
 			});
+		},
+	});
+
+	const updateBoardMutation = useMutation({
+		...orpc.boards.update.mutationOptions(),
+		onError: (err: any) => {
+			toast.error(err.message || "Failed to update board");
+		},
+		onSuccess: () => {
+			toast.success("Board updated");
+			queryClient.invalidateQueries({
+				queryKey: orpc.boards.getById.queryOptions({ input: { id: boardId } })
+					.queryKey,
+			});
+			broadcastEvent({
+				boardId,
+				type: "BOARD_UPDATED",
+			});
+			setIsEditBoardOpen(false);
+		},
+	});
+
+	const deleteBoardMutation = useMutation({
+		...orpc.boards.delete.mutationOptions(),
+		onError: (err: any) => {
+			toast.error(err.message || "Failed to delete board");
+		},
+		onSuccess: () => {
+			toast.success("Board deleted");
+			queryClient.invalidateQueries({
+				queryKey: orpc.boards.list.queryOptions({
+					input: { workspaceId: boardQuery.data?.workspaceId || "" },
+				}).queryKey,
+			});
+			navigate({ to: "/dashboard" });
 		},
 	});
 
@@ -177,9 +226,12 @@ function BoardRouteComponent() {
 				isFiltersOpen={isFiltersOpen}
 				isSocketConnected={isSocketConnected}
 				onOpenAddColumn={() => setIsAddColumnOpen(true)}
+				onOpenDeleteBoard={() => setIsDeleteBoardOpen(true)}
+				onOpenEditBoard={() => setIsEditBoardOpen(true)}
 				onOpenHotkeys={() => setIsHotkeysOpen(true)}
 				onToggleFilters={() => setIsFiltersOpen((prev) => !prev)}
 				presenceUsers={presenceUsers}
+				userRole={board.userRole}
 			/>
 
 			{/* Agile Filters Bar */}
@@ -206,6 +258,7 @@ function BoardRouteComponent() {
 				onBroadcastEvent={broadcastEvent}
 				onSelectCardId={setSelectedCardId}
 				selectedCardId={selectedCardId}
+				userRole={board.userRole}
 				workspaceMembers={board.workspaceMembers}
 			/>
 
@@ -222,6 +275,54 @@ function BoardRouteComponent() {
 					});
 				}}
 			/>
+
+			{/* Edit Board Dialog */}
+			<EditBoardDialog
+				board={{
+					description: board.description,
+					id: board.id,
+					title: board.title,
+				}}
+				isOpen={isEditBoardOpen}
+				onClose={() => setIsEditBoardOpen(false)}
+				onSubmit={({ title, description }) => {
+					updateBoardMutation.mutate({
+						description,
+						id: board.id,
+						title,
+					});
+				}}
+			/>
+
+			{/* Delete Board Confirmation Dialog */}
+			<AlertDialog
+				onOpenChange={setIsDeleteBoardOpen}
+				open={isDeleteBoardOpen}
+			>
+				<AlertDialogPopup className="max-w-md">
+					<AlertDialogHeader>
+						<AlertDialogTitle>Delete Kanban Board?</AlertDialogTitle>
+						<AlertDialogDescription>
+							Are you sure you want to delete{" "}
+							<span className="font-semibold text-ink dark:text-white">
+								&ldquo;{board.title}&rdquo;
+							</span>
+							? This will permanently delete all columns, cards, checklists, and
+							activity history in this board. This action cannot be undone.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							onClick={() => {
+								deleteBoardMutation.mutate({ id: board.id });
+							}}
+						>
+							Delete Board
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogPopup>
+			</AlertDialog>
 
 			{/* Hotkeys Dialog */}
 			<HotkeysDialog

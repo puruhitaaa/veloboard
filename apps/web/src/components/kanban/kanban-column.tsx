@@ -4,9 +4,33 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogPopup,
+	AlertDialogTitle,
+} from "@veloboard/ui/components/alert-dialog";
 import { Button } from "@veloboard/ui/components/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@veloboard/ui/components/dropdown-menu";
 import { Textarea } from "@veloboard/ui/components/textarea";
-import { AlertTriangle, GripHorizontal, Plus, X } from "lucide-react";
+import {
+	AlertTriangle,
+	GripHorizontal,
+	MoreHorizontal,
+	Plus,
+	Trash2,
+	X,
+} from "lucide-react";
 import type React from "react";
 import { useState } from "react";
 import { KanbanCard, type KanbanCardData } from "./kanban-card";
@@ -38,6 +62,7 @@ export function KanbanColumn({
 	isOverlay,
 }: KanbanColumnProps) {
 	const [isAddingCard, setIsAddingCard] = useState(false);
+	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 	const [newCardTitle, setNewCardTitle] = useState("");
 
 	const {
@@ -138,6 +163,65 @@ export function KanbanColumn({
 						<span className="rounded-md bg-white/80 px-1.5 py-0.5 font-medium text-[10px] text-slate shadow-2xs">
 							{totalStoryPoints} SP
 						</span>
+					)}
+
+					{onDeleteColumn && !isOverlay && (
+						<>
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									render={
+										<button
+											aria-label="Column actions"
+											className="rounded-full p-1 text-steel transition-colors hover:bg-surface hover:text-ink focus:outline-none"
+											type="button"
+										>
+											<MoreHorizontal className="size-4" />
+										</button>
+									}
+								/>
+								<DropdownMenuContent align="end" className="w-40 bg-card">
+									<DropdownMenuGroup>
+										<DropdownMenuItem
+											className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+											onClick={() => setIsDeleteDialogOpen(true)}
+											variant="destructive"
+										>
+											<Trash2 className="mr-2 size-3.5" />
+											<span>Delete Column</span>
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
+
+							<AlertDialog
+								onOpenChange={setIsDeleteDialogOpen}
+								open={isDeleteDialogOpen}
+							>
+								<AlertDialogPopup className="max-w-md">
+									<AlertDialogHeader>
+										<AlertDialogTitle>Delete Column?</AlertDialogTitle>
+										<AlertDialogDescription>
+											Are you sure you want to delete column{" "}
+											<span className="font-semibold text-ink dark:text-white">
+												&ldquo;{column.title}&rdquo;
+											</span>
+											? All {cardCount} {cardCount === 1 ? "card" : "cards"} in
+											this column will be permanently deleted.
+										</AlertDialogDescription>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel>Cancel</AlertDialogCancel>
+										<AlertDialogAction
+											onClick={() => {
+												onDeleteColumn(column.id);
+											}}
+										>
+											Delete Column
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogPopup>
+							</AlertDialog>
+						</>
 					)}
 
 					<button
