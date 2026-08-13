@@ -169,7 +169,7 @@ export function KanbanColumn({
 					<form className="flex flex-col gap-2" onSubmit={handleCreateCard}>
 						<textarea
 							autoFocus
-							className="w-full resize-none rounded-lg border border-hairline-strong bg-white p-2.5 text-ink text-xs placeholder:text-muted focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+							className="w-full resize-none rounded-lg border border-hairline-strong bg-white p-2.5 text-ink text-xs placeholder:text-slate focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
 							onChange={(e) => setNewCardTitle(e.target.value)}
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && !e.shiftKey) {

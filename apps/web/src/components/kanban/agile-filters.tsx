@@ -83,7 +83,7 @@ export function AgileFilters({
 			<div className="relative min-w-[220px] flex-1 sm:max-w-xs">
 				<Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-steel" />
 				<input
-					className="h-8 w-full rounded-full border border-hairline-strong bg-canvas pr-3 pl-8 text-ink text-xs placeholder:text-muted focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+					className="h-8 w-full rounded-full border border-hairline-strong bg-canvas pr-3 pl-8 text-ink text-xs placeholder:text-slate focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
 					onChange={(e) => handleSearchChange(e.target.value)}
 					placeholder="Search cards... (Press / to focus)"
 					ref={searchRef as any}

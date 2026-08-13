@@ -197,6 +197,16 @@
 	html {
 		@apply font-sans;
 	}
+	input::placeholder,
+	textarea::placeholder {
+		color: #6b7280;
+		opacity: 1;
+	}
+	.dark input::placeholder,
+	.dark textarea::placeholder {
+		color: #9ca3af;
+		opacity: 1;
+	}
 }
 
 /* ==========================================================================

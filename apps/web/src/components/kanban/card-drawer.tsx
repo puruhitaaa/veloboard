@@ -451,7 +451,7 @@ export function CardDrawer({
 							<span>Description</span>
 						</h4>
 						<textarea
-							className="w-full rounded-xl border border-hairline-strong bg-canvas p-3.5 text-ink text-sm placeholder:text-muted focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+							className="w-full rounded-xl border border-hairline-strong bg-canvas p-3.5 text-ink text-sm placeholder:text-slate focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
 							onBlur={handleDescriptionBlur}
 							onChange={(e) => setDescription(e.target.value)}
 							placeholder="Add formatted Markdown acceptance criteria or implementation details..."
