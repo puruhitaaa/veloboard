@@ -16,6 +16,22 @@ Built for engineering teams that demand speed, fluid drag-and-drop interactions,
 [![Ultracite / Biome](https://img.shields.io/badge/Linter-Biome%20%2F%20Ultracite-60A5FA?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev/)
 [![Nx Monorepo](https://img.shields.io/badge/Monorepo-Nx-143055?style=flat-square&logo=nx&logoColor=white)](https://nx.dev/)
 
+<br />
+
+### 📸 Application Preview
+
+<p align="center">
+  <img src="./docs/screenshots/board-detail.png" alt="Veloboard Real-Time Kanban Board Preview" width="100%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12);" />
+</p>
+
+<br />
+
+| **Interactive Landing Page** | **Workspace & Sprint Dashboard** |
+| :---: | :---: |
+| <img src="./docs/screenshots/home.png" alt="Veloboard Landing Page" width="100%" style="border-radius: 8px;" /> | <img src="./docs/screenshots/dashboard.png" alt="Veloboard Dashboard" width="100%" style="border-radius: 8px;" /> |
+| **Authentication & Onboarding** | **High-Velocity Kanban Board** |
+| <img src="./docs/screenshots/login.png" alt="Veloboard Auth" width="100%" style="border-radius: 8px;" /> | <img src="./docs/screenshots/board-detail.png" alt="Veloboard Board Detail" width="100%" style="border-radius: 8px;" /> |
+
 </div>
 
 ---

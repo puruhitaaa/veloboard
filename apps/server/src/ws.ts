@@ -1,10 +1,10 @@
 export interface PresenceUser {
-	userId: string;
-	name: string;
+	activeCardId?: string | null;
 	email: string;
 	image?: string | null;
-	activeCardId?: string | null;
 	lastSeen: number;
+	name: string;
+	userId: string;
 }
 
 export type WebSocketClientMessage =
@@ -92,9 +92,9 @@ export type WebSocketServerMessage =
 	  };
 
 export interface SocketLike {
-	subscribe?: (topic: string) => void;
 	publish?: (topic: string, data: string) => void;
 	send?: (data: string) => void;
+	subscribe?: (topic: string) => void;
 }
 
 // In-memory room and presence state
@@ -105,17 +105,20 @@ class BoardRoomManager {
 		unknown,
 		{ boardId: string; userId: string }
 	> = new Map();
-	private serverInstance: { server?: { publish: (t: string, d: string) => void } | null } | null =
-		null;
+	private serverInstance: {
+		server?: { publish: (t: string, d: string) => void } | null;
+	} | null = null;
 
-	setServer(server: { server?: { publish: (t: string, d: string) => void } | null }) {
+	setServer(server: {
+		server?: { publish: (t: string, d: string) => void } | null;
+	}) {
 		this.serverInstance = server;
 	}
 
 	join(
 		socket: SocketLike,
 		boardId: string,
-		user: { id: string; name: string; email: string; image?: string | null },
+		user: { id: string; name: string; email: string; image?: string | null }
 	) {
 		socket.subscribe?.(`board:${boardId}`);
 		this.socketRooms.set(socket, { boardId, userId: user.id });
@@ -126,12 +129,12 @@ class BoardRoomManager {
 		const presenceMap = this.boardPresence.get(boardId);
 		if (presenceMap) {
 			presenceMap.set(user.id, {
-				userId: user.id,
-				name: user.name,
+				activeCardId: null,
 				email: user.email,
 				image: user.image,
-				activeCardId: null,
 				lastSeen: Date.now(),
+				name: user.name,
+				userId: user.id,
 			});
 		}
 
@@ -152,7 +155,7 @@ class BoardRoomManager {
 		socket: SocketLike,
 		boardId: string,
 		userId: string,
-		cardId?: string | null,
+		cardId?: string | null
 	) {
 		const presenceMap = this.boardPresence.get(boardId);
 		if (presenceMap?.has(userId)) {
@@ -188,9 +191,9 @@ class BoardRoomManager {
 			? Array.from(presenceMap.values())
 			: [];
 		const msg: WebSocketServerMessage = {
-			type: "PRESENCE_SYNC",
 			boardId,
 			presence: presenceList,
+			type: "PRESENCE_SYNC",
 		};
 		this.publishToBoard(socket, boardId, msg);
 	}
@@ -198,7 +201,7 @@ class BoardRoomManager {
 	publishToBoard(
 		socket: SocketLike | null,
 		boardId: string,
-		message: WebSocketServerMessage,
+		message: WebSocketServerMessage
 	) {
 		const payload = JSON.stringify(message);
 		if (socket && typeof socket.publish === "function") {

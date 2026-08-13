@@ -7,5 +7,9 @@ export const env = createEnv({
 	},
 	clientPrefix: "VITE_",
 	emptyStringAsUndefined: true,
-	runtimeEnv: (import.meta as any).env,
+	runtimeEnv: {
+		...process.env,
+		...((import.meta as any).env || {}),
+	},
+	skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });

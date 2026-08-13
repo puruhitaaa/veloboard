@@ -295,10 +295,7 @@ function BoardRouteComponent() {
 			/>
 
 			{/* Delete Board Confirmation Dialog */}
-			<AlertDialog
-				onOpenChange={setIsDeleteBoardOpen}
-				open={isDeleteBoardOpen}
-			>
+			<AlertDialog onOpenChange={setIsDeleteBoardOpen} open={isDeleteBoardOpen}>
 				<AlertDialogPopup className="max-w-md">
 					<AlertDialogHeader>
 						<AlertDialogTitle>Delete Kanban Board?</AlertDialogTitle>

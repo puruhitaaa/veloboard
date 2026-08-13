@@ -1,4 +1,4 @@
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
 import SignInForm from "@/components/sign-in-form";
@@ -6,7 +6,6 @@ import SignUpForm from "@/components/sign-up-form";
 import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/login")({
-	ssr: false,
 	beforeLoad: async () => {
 		const session = await authClient.getSession();
 		if (session.data) {
@@ -16,6 +15,7 @@ export const Route = createFileRoute("/login")({
 		}
 	},
 	component: RouteComponent,
+	ssr: false,
 });
 
 function RouteComponent() {
@@ -46,7 +46,7 @@ function RouteComponent() {
 			/>
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 rounded-full bg-brand-teal/15 blur-3xl"
+				className="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-brand-teal/15 blur-3xl"
 			/>
 			<div
 				aria-hidden="true"

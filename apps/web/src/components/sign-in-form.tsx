@@ -40,7 +40,11 @@ export default function SignInForm({
 				},
 				{
 					onError: (error) => {
-						toast.error(error.error.message || error.error.statusText || "Failed to sign in");
+						toast.error(
+							error.error.message ||
+								error.error.statusText ||
+								"Failed to sign in"
+						);
 					},
 					onSuccess: () => {
 						navigate({
@@ -92,11 +96,14 @@ export default function SignInForm({
 					<form.Field name="email">
 						{(field) => (
 							<div className="space-y-1.5">
-								<Label className="font-medium text-charcoal text-xs" htmlFor={field.name}>
+								<Label
+									className="font-medium text-charcoal text-xs"
+									htmlFor={field.name}
+								>
 									Email address
 								</Label>
 								<div className="relative flex items-center">
-									<Mail className="absolute left-3.5 size-4 text-slate/70 pointer-events-none" />
+									<Mail className="pointer-events-none absolute left-3.5 size-4 text-slate/70" />
 									<Input
 										autoCapitalize="none"
 										autoComplete="email"
@@ -112,7 +119,10 @@ export default function SignInForm({
 									/>
 								</div>
 								{field.state.meta.errors.map((error) => (
-									<p className="text-brand-red-dark text-xs font-medium" key={error?.message}>
+									<p
+										className="font-medium text-brand-red-dark text-xs"
+										key={error?.message}
+									>
 										{error?.message}
 									</p>
 								))}
@@ -126,15 +136,18 @@ export default function SignInForm({
 						{(field) => (
 							<div className="space-y-1.5">
 								<div className="flex items-center justify-between">
-									<Label className="font-medium text-charcoal text-xs" htmlFor={field.name}>
+									<Label
+										className="font-medium text-charcoal text-xs"
+										htmlFor={field.name}
+									>
 										Password
 									</Label>
 								</div>
 								<div className="relative flex items-center">
-									<Lock className="absolute left-3.5 size-4 text-slate/70 pointer-events-none" />
+									<Lock className="pointer-events-none absolute left-3.5 size-4 text-slate/70" />
 									<Input
 										autoComplete="current-password"
-										className="pl-10 pr-10"
+										className="pr-10 pl-10"
 										id={field.name}
 										name={field.name}
 										onBlur={field.handleBlur}
@@ -144,8 +157,10 @@ export default function SignInForm({
 										value={field.state.value}
 									/>
 									<button
-										aria-label={showPassword ? "Hide password" : "Show password"}
-										className="absolute right-3 text-slate/70 transition-colors hover:text-ink cursor-pointer focus:outline-none"
+										aria-label={
+											showPassword ? "Hide password" : "Show password"
+										}
+										className="absolute right-3 cursor-pointer text-slate/70 transition-colors hover:text-ink focus:outline-none"
 										onClick={toggleShowPassword}
 										tabIndex={-1}
 										type="button"
@@ -158,7 +173,10 @@ export default function SignInForm({
 									</button>
 								</div>
 								{field.state.meta.errors.map((error) => (
-									<p className="text-brand-red-dark text-xs font-medium" key={error?.message}>
+									<p
+										className="font-medium text-brand-red-dark text-xs"
+										key={error?.message}
+									>
 										{error?.message}
 									</p>
 								))}
@@ -176,7 +194,7 @@ export default function SignInForm({
 					>
 						{({ canSubmit, isSubmitting }) => (
 							<Button
-								className="w-full h-11 rounded-full font-medium text-sm transition-transform active:scale-[0.99] shadow-elevation-1"
+								className="h-11 w-full rounded-full font-medium text-sm shadow-elevation-1 transition-transform active:scale-[0.99]"
 								disabled={!canSubmit || isSubmitting}
 								type="submit"
 								variant="primary"
@@ -198,7 +216,7 @@ export default function SignInForm({
 			<div className="mt-6 text-center text-slate text-xs">
 				<span>Don't have an account yet? </span>
 				<button
-					className="font-medium text-brand-blue hover:underline cursor-pointer inline-flex items-center gap-0.5 ml-1"
+					className="ml-1 inline-flex cursor-pointer items-center gap-0.5 font-medium text-brand-blue hover:underline"
 					onClick={onSwitchToSignUp}
 					type="button"
 				>

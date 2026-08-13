@@ -36,7 +36,7 @@ const buttonVariants = cva(
 				outline:
 					"border-hairline-strong bg-transparent text-ink hover:bg-surface aria-expanded:bg-surface dark:border-hairline dark:text-foreground",
 				outlineOnDark:
-					"border-white/30 bg-transparent text-white hover:bg-white/10 hover:border-white/60 hover:text-white",
+					"border-white/30 bg-transparent text-white hover:border-white/60 hover:bg-white/10 hover:text-white",
 				primary:
 					"bg-primary text-primary-foreground hover:bg-primary/90 active:bg-charcoal",
 				secondary:
