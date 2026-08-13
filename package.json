@@ -24,6 +24,8 @@
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },
@@ -38,7 +40,8 @@
     "@veloboard/config": "workspace:*",
     "nx": "^23.1.0",
     "typescript": "catalog:",
-    "ultracite": "7.9.4"
+    "ultracite": "7.9.4",
+    "vitest": "^4.1.10"
   },
   "packageManager": "pnpm@10.33.2"
 }
