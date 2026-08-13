@@ -1,15 +1,33 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
 
 import SignInForm from "@/components/sign-in-form";
 import SignUpForm from "@/components/sign-up-form";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/login")({
+	ssr: false,
+	beforeLoad: async () => {
+		const session = await authClient.getSession();
+		if (session.data) {
+			throw redirect({
+				to: "/dashboard",
+			});
+		}
+	},
 	component: RouteComponent,
 });
 
 function RouteComponent() {
 	const [showSignIn, setShowSignIn] = useState(true);
+	const { data: session } = authClient.useSession();
+	const navigate = Route.useNavigate();
+
+	useEffect(() => {
+		if (session) {
+			navigate({ to: "/dashboard" });
+		}
+	}, [session, navigate]);
 
 	const handleSwitchToSignIn = useCallback(() => {
 		setShowSignIn(true);
@@ -21,7 +39,7 @@ function RouteComponent() {
 
 	return (
 		<div className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden bg-surface-soft/40 px-4 py-12 sm:px-6 lg:px-8">
-			{/* Decorative Subtle Background Elements (Miro/VeloBoard Pastel Accent Aesthetics) */}
+			{/* Decorative Subtle Background Elements */}
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-brand-yellow/15 blur-3xl"

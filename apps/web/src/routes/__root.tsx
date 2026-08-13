@@ -63,13 +63,28 @@ function RootDocument() {
 				<HeadContent />
 			</head>
 			<body className="min-h-screen bg-canvas font-sans text-ink antialiased">
+				<a
+					className="sr-only font-medium text-sm text-white shadow-elevation-3 focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-ink-deep focus:px-4 focus:py-2 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+					href="#main-content"
+				>
+					Skip to main content
+				</a>
 				<div className="grid min-h-screen grid-rows-[auto_1fr]">
 					<Header />
-					<Outlet />
+					<main className="flex min-w-0 flex-col" id="main-content">
+						<Outlet />
+					</main>
 				</div>
 				<Toaster richColors />
-				<TanStackRouterDevtools position="bottom-left" />
-				<ReactQueryDevtools buttonPosition="bottom-right" position="bottom" />
+				{import.meta.env.DEV ? (
+					<>
+						<TanStackRouterDevtools position="bottom-left" />
+						<ReactQueryDevtools
+							buttonPosition="bottom-right"
+							position="bottom"
+						/>
+					</>
+				) : null}
 				<Scripts />
 			</body>
 		</html>
