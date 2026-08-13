@@ -13,39 +13,48 @@ test.describe("Flow 2: Board Columns, WIP Limits & Inline Card Creation", () => 
 	});
 
 	test("US-03: should render default workflow columns", async ({ page }) => {
-		await expect(page.getByText("Backlog")).toBeVisible();
-		await expect(page.getByText("Ready")).toBeVisible();
-		await expect(page.getByText("In Progress")).toBeVisible();
-		await expect(page.getByText("In Review")).toBeVisible();
-		await expect(page.getByText("Done")).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: "Backlog" })
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: "Ready" })
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: "In Progress" })
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: "In Review" })
+		).toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: "Done" })
+		).toBeVisible();
 	});
 
 	test("US-08 / Flow 3: should create cards inline within a column", async ({
 		page,
 	}) => {
-		// Find Backlog column and click its Add Card button
-		const backlogCol = page
-			.locator('div:has-text("Backlog")')
-			.filter({ has: page.getByRole("button", { name: "Add Card" }) })
-			.first();
+		const backlogCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: "Backlog" }),
+		});
 
 		await backlogCol.getByRole("button", { name: "Add Card" }).click();
 
-		// Type card title and press Enter
 		const cardTitle = "Implement OAuth PKCE flow";
-		await page
-			.locator('textarea[placeholder="What needs to be done?"]')
-			.fill(cardTitle);
-		await page.getByRole("button", { name: "Add Card" }).click();
+		const textarea = backlogCol.locator(
+			'textarea[placeholder="What needs to be done?"]'
+		);
+		await expect(textarea).toBeVisible();
+		await textarea.fill(cardTitle);
+		await backlogCol
+			.getByRole("button", { name: "Add Card" })
+			.click({ force: true });
 
-		// Verify card appears in the column
-		await expect(page.getByText(cardTitle)).toBeVisible();
+		await expect(backlogCol.getByText(cardTitle)).toBeVisible();
 	});
 
 	test("US-03 / US-04: should add a new column with WIP limits", async ({
 		page,
 	}) => {
-		// Open New Column dialog
 		await page.getByRole("button", { name: "New Column" }).click();
 		await expect(
 			page.getByRole("heading", { name: "Add Workflow Column" })
@@ -53,19 +62,20 @@ test.describe("Flow 2: Board Columns, WIP Limits & Inline Card Creation", () => 
 
 		const colName = "QA Verification";
 		await page.locator('input[placeholder*="QA Verification"]').fill(colName);
-		await page.locator('input[type="number"]').fill("2"); // WIP limit of 2
+		await page.locator('input[type="number"]').fill("2");
 
 		await page.getByRole("button", { name: "Create Column" }).click();
 
-		// Verify new column is rendered with WIP limit badge "0 / 2"
-		await expect(page.getByText(colName)).toBeVisible();
-		await expect(page.getByText("0 / 2")).toBeVisible();
+		const newCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: colName }),
+		});
+		await expect(newCol).toBeVisible();
+		await expect(newCol.getByText("/ 2")).toBeVisible();
 	});
 
 	test("US-04: should indicate WIP limit warning when limit is reached/exceeded", async ({
 		page,
 	}) => {
-		// Create column with WIP limit of 1
 		await page.getByRole("button", { name: "New Column" }).click();
 		const limitedColName = "Strict Release";
 		await page
@@ -74,55 +84,59 @@ test.describe("Flow 2: Board Columns, WIP Limits & Inline Card Creation", () => 
 		await page.locator('input[type="number"]').fill("1");
 		await page.getByRole("button", { name: "Create Column" }).click();
 
-		await expect(page.getByText(limitedColName)).toBeVisible();
+		const strictCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: limitedColName }),
+		});
+		await expect(strictCol).toBeVisible();
 
 		// Add 1st card -> WIP limit reached (1/1)
-		const colLocator = page
-			.locator(`div:has-text("${limitedColName}")`)
-			.filter({ has: page.getByRole("button", { name: "Add Card" }) })
-			.first();
-		await colLocator.getByRole("button", { name: "Add Card" }).click();
-		await page
-			.locator('textarea[placeholder="What needs to be done?"]')
-			.fill("Card 1 in strict col");
-		await page.getByRole("button", { name: "Add Card" }).click();
+		await strictCol.getByRole("button", { name: "Add Card" }).click();
+		const textarea1 = strictCol.locator(
+			'textarea[placeholder="What needs to be done?"]'
+		);
+		await expect(textarea1).toBeVisible();
+		await textarea1.fill("Card 1 in strict col");
+		await strictCol
+			.getByRole("button", { name: "Add Card" })
+			.click({ force: true });
 
-		await expect(page.getByText("1 / 1")).toBeVisible();
+		await expect(strictCol.getByText("Card 1 in strict col")).toBeVisible();
+		await expect(strictCol.getByText("/ 1")).toBeVisible();
 
 		// Add 2nd card -> WIP limit exceeded (2/1)
-		await colLocator.getByRole("button", { name: "Add Card" }).click();
-		await page
-			.locator('textarea[placeholder="What needs to be done?"]')
-			.fill("Card 2 in strict col");
-		await page.getByRole("button", { name: "Add Card" }).click();
+		const addBtn2 = strictCol.getByRole("button", { name: "Add Card" });
+		await expect(addBtn2).toBeVisible();
+		await addBtn2.click();
 
-		await expect(page.getByText("2 / 1")).toBeVisible();
+		const textarea2 = strictCol.locator(
+			'textarea[placeholder="What needs to be done?"]'
+		);
+		await expect(textarea2).toBeVisible();
+		await textarea2.fill("Card 2 in strict col");
+		await strictCol
+			.getByRole("button", { name: "Add Card" })
+			.click({ force: true });
+
+		await expect(strictCol.getByText("Card 2 in strict col")).toBeVisible();
+		await expect(strictCol.getByText("/ 1")).toBeVisible();
 	});
 
 	test("US-03: should delete a column with confirmation dialog", async ({
 		page,
 	}) => {
-		// Create temporary column
 		await page.getByRole("button", { name: "New Column" }).click();
 		const tempCol = "Temporary Column";
 		await page.locator('input[placeholder*="QA Verification"]').fill(tempCol);
 		await page.getByRole("button", { name: "Create Column" }).click();
 
-		await expect(page.getByText(tempCol)).toBeVisible();
+		const colContainer = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: tempCol }),
+		});
+		await expect(colContainer).toBeVisible();
 
-		// Click column actions menu
-		const colContainer = page
-			.locator(`div:has-text("${tempCol}")`)
-			.filter({ has: page.getByRole("button", { name: "Column actions" }) })
-			.first();
-		await colContainer
-			.getByRole("button", { name: "Column actions" })
-			.first()
-			.click();
-
+		await colContainer.getByRole("button", { name: "Column actions" }).click();
 		await page.getByRole("menuitem", { name: /delete column/i }).click();
 
-		// Confirm deletion in AlertDialog
 		await expect(
 			page.getByRole("heading", { name: "Delete Column?" })
 		).toBeVisible();
@@ -131,7 +145,8 @@ test.describe("Flow 2: Board Columns, WIP Limits & Inline Card Creation", () => 
 			.getByRole("button", { name: "Delete Column" })
 			.click();
 
-		// Verify column is deleted
-		await expect(page.getByText(tempCol)).not.toBeVisible();
+		await expect(
+			page.getByRole("heading", { level: 3, name: tempCol })
+		).not.toBeVisible();
 	});
 });

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
 	createBoardFromDashboard,
+	createWorkspaceFromDashboard,
 	generateTestUser,
 	signInUser,
 	signUpUser,
@@ -15,7 +16,11 @@ test.describe("Flow 1: Authentication, Workspaces & Boards Management", () => {
 
 		// Assert landing on dashboard and welcoming the user
 		await expect(page).toHaveURL(/\/dashboard/);
-		await expect(page.getByText(`Welcome back, ${user.name}`)).toBeVisible();
+		await expect(
+			page.getByRole("heading", {
+				name: new RegExp(`Welcome back, ${user.name}`),
+			})
+		).toBeVisible();
 		await expect(
 			page.getByRole("heading", { name: "Active Kanban Boards" })
 		).toBeVisible();
@@ -38,7 +43,11 @@ test.describe("Flow 1: Authentication, Workspaces & Boards Management", () => {
 		// Sign back in
 		await signInUser(page, user);
 		await expect(page).toHaveURL(/\/dashboard/);
-		await expect(page.getByText(`Welcome back, ${user.name}`)).toBeVisible();
+		await expect(
+			page.getByRole("heading", {
+				name: new RegExp(`Welcome back, ${user.name}`),
+			})
+		).toBeVisible();
 	});
 
 	test("US-01: should create a new custom workspace and switch workspaces", async ({
@@ -47,25 +56,29 @@ test.describe("Flow 1: Authentication, Workspaces & Boards Management", () => {
 		const user = generateTestUser("ws_test");
 		await signUpUser(page, user);
 
-		// Open New Workspace Dialog
-		await page.getByRole("button", { name: /new workspace/i }).click();
-		await expect(
-			page.getByRole("heading", { name: "Create New Workspace" })
-		).toBeVisible();
-
 		const wsName = `Engineering ${Date.now()}`;
-		await page.locator('input[placeholder*="Engineering Team"]').fill(wsName);
-		await page.getByRole("button", { name: "Create Workspace" }).click();
+		await createWorkspaceFromDashboard(page, wsName);
 
 		// Verify new workspace button is visible and active
 		await expect(page.getByRole("button", { name: wsName })).toBeVisible();
 	});
 
 	test("US-02: should open invite teammate dialog and send invite", async ({
-		page,
+		browser,
 	}) => {
-		const user = generateTestUser("invite_test");
-		await signUpUser(page, user);
+		// First register a teammate user in another context so they exist in DB
+		const teammateUser = generateTestUser("teammate");
+		const teammateContext = await browser.newContext();
+		const teammatePage = await teammateContext.newPage();
+		await signUpUser(teammatePage, teammateUser);
+		await teammateContext.close();
+
+		// Primary user registers and creates workspace
+		const primaryUser = generateTestUser("primary_owner");
+		const mainContext = await browser.newContext();
+		const page = await mainContext.newPage();
+		await signUpUser(page, primaryUser);
+		await createWorkspaceFromDashboard(page, `Team Workspace ${Date.now()}`);
 
 		// Click Invite Teammate
 		await page.getByRole("button", { name: /invite teammate/i }).click();
@@ -75,7 +88,7 @@ test.describe("Flow 1: Authentication, Workspaces & Boards Management", () => {
 
 		await page
 			.locator('input[placeholder="teammate@company.com"]')
-			.fill("teammate@veloboard.test");
+			.fill(teammateUser.email);
 		await page.getByRole("button", { name: "admin" }).click();
 		await page.getByRole("button", { name: "Send Invite" }).click();
 
@@ -83,6 +96,8 @@ test.describe("Flow 1: Authentication, Workspaces & Boards Management", () => {
 		await expect(
 			page.getByRole("heading", { name: /invite teammate to workspace/i })
 		).not.toBeVisible();
+
+		await mainContext.close();
 	});
 
 	test("US-03 / Flow 1: should create a new board and navigate to board canvas", async ({

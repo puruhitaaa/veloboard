@@ -12,27 +12,33 @@ test.describe("Flow 4: Agile Filtering, Search & Keyboard Shortcuts", () => {
 		await createBoardFromDashboard(page, `Agile Flow Board ${Date.now()}`);
 
 		// Add Card A (Urgent)
-		const backlogCol = page
-			.locator('div:has-text("Backlog")')
-			.filter({ has: page.getByRole("button", { name: "Add Card" }) })
-			.first();
+		const backlogCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: "Backlog" }),
+		});
 		await backlogCol.getByRole("button", { name: "Add Card" }).click();
-		await page
+		await backlogCol
 			.locator('textarea[placeholder="What needs to be done?"]')
 			.fill("Database migrations schema");
-		await page.getByRole("button", { name: "Add Card" }).click();
+		await backlogCol.getByRole("button", { name: "Add Card" }).click();
 
 		// Add Card B (Low)
 		await backlogCol.getByRole("button", { name: "Add Card" }).click();
-		await page
+		await backlogCol
 			.locator('textarea[placeholder="What needs to be done?"]')
 			.fill("Frontend design system");
-		await page.getByRole("button", { name: "Add Card" }).click();
+		await backlogCol.getByRole("button", { name: "Add Card" }).click();
 
 		// Set Card A to urgent priority
 		await page.getByText("Database migrations schema").click();
-		await page.getByRole("button", { name: "urgent" }).click();
-		await page.locator("button:has(.lucide-x)").last().click();
+		await page
+			.locator("div.slide-in-from-right")
+			.getByRole("button", { name: "urgent", exact: true })
+			.click();
+		await page
+			.locator("div.slide-in-from-right")
+			.locator("button:has(.lucide-x)")
+			.last()
+			.click();
 	});
 
 	test("US-20: should filter cards instantly via search input", async ({
@@ -87,12 +93,18 @@ test.describe("Flow 4: Agile Filtering, Search & Keyboard Shortcuts", () => {
 
 		// Press '?' key to open keyboard shortcuts dialog
 		await page.keyboard.press("?");
-		await expect(page.getByText("Keyboard Shortcuts")).toBeVisible();
-		await expect(page.getByText("Focus Search Filter")).toBeVisible();
+		await expect(
+			page.getByRole("heading", { name: "Keyboard Shortcuts" })
+		).toBeVisible();
+		await expect(
+			page.getByText("Focus agile search and filter bar")
+		).toBeVisible();
 
 		// Press Escape to close dialog
 		await page.keyboard.press("Escape");
-		await expect(page.getByText("Keyboard Shortcuts")).not.toBeVisible();
+		await expect(
+			page.getByRole("heading", { name: "Keyboard Shortcuts" })
+		).not.toBeVisible();
 	});
 
 	test("US-21: should open Quick Jump command palette via trigger or hotkey", async ({
@@ -107,13 +119,13 @@ test.describe("Flow 4: Agile Filtering, Search & Keyboard Shortcuts", () => {
 		}
 
 		await expect(
-			page.locator('input[placeholder*="Jump to board"]')
+			page.locator('input[placeholder*="Type a board name"]')
 		).toBeVisible();
 
 		// Close quick jump dialog with Escape
 		await page.keyboard.press("Escape");
 		await expect(
-			page.locator('input[placeholder*="Jump to board"]')
+			page.locator('input[placeholder*="Type a board name"]')
 		).not.toBeVisible();
 	});
 });

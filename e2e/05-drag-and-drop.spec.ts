@@ -12,15 +12,14 @@ test.describe("Flow 5: High-Velocity Drag-and-Drop Card & Column Moves", () => {
 		await createBoardFromDashboard(page, `DnD Board ${Date.now()}`);
 
 		// Add Card in Backlog column
-		const backlogCol = page
-			.locator('div:has-text("Backlog")')
-			.filter({ has: page.getByRole("button", { name: "Add Card" }) })
-			.first();
+		const backlogCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: "Backlog" }),
+		});
 		await backlogCol.getByRole("button", { name: "Add Card" }).click();
-		await page
+		await backlogCol
 			.locator('textarea[placeholder="What needs to be done?"]')
 			.fill("Drag Target Card");
-		await page.getByRole("button", { name: "Add Card" }).click();
+		await backlogCol.getByRole("button", { name: "Add Card" }).click();
 	});
 
 	test("US-06 / US-07 / Flow 2: should drag card across columns", async ({
@@ -30,10 +29,9 @@ test.describe("Flow 5: High-Velocity Drag-and-Drop Card & Column Moves", () => {
 		await expect(card).toBeVisible();
 
 		// Target column: "In Progress"
-		const targetCol = page
-			.locator('div:has-text("In Progress")')
-			.filter({ has: page.getByRole("button", { name: "Add Card" }) })
-			.first();
+		const targetCol = page.locator("div.w-80", {
+			has: page.getByRole("heading", { level: 3, name: "In Progress" }),
+		});
 
 		const cardBox = await card.boundingBox();
 		const targetBox = await targetCol.boundingBox();
@@ -56,7 +54,7 @@ test.describe("Flow 5: High-Velocity Drag-and-Drop Card & Column Moves", () => {
 		// Wait for optimistic / mutation update
 		await page.waitForTimeout(500);
 
-		// Assert card is rendered inside target column or on board
+		// Assert card is rendered on board
 		await expect(page.getByText("Drag Target Card")).toBeVisible();
 	});
 });

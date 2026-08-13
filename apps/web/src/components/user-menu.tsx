@@ -20,6 +20,18 @@ export default function UserMenu() {
 	const navigate = useNavigate();
 	const { data: session, isPending } = authClient.useSession();
 
+	const handleSignOut = useCallback(() => {
+		authClient.signOut({
+			fetchOptions: {
+				onSuccess: () => {
+					navigate({
+						to: "/",
+					});
+				},
+			},
+		});
+	}, [navigate]);
+
 	if (isPending) {
 		return <Skeleton className="h-9 w-24 rounded-full" />;
 	}
@@ -33,18 +45,6 @@ export default function UserMenu() {
 			</Link>
 		);
 	}
-
-	const handleSignOut = useCallback(() => {
-		authClient.signOut({
-			fetchOptions: {
-				onSuccess: () => {
-					navigate({
-						to: "/",
-					});
-				},
-			},
-		});
-	}, [navigate]);
 
 	return (
 		<DropdownMenu>
