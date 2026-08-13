@@ -5,11 +5,16 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  server: {
-    port: 3001,
-  },
-  resolve: {
-    tsconfigPaths: true,
-  },
-  plugins: [tailwindcss(), tanstackStart(), nitro({ preset: "bun" }), viteReact()],
+	plugins: [
+		tailwindcss(),
+		tanstackStart(),
+		nitro({ preset: "bun" }),
+		viteReact(),
+	],
+	resolve: {
+		tsconfigPaths: true,
+	},
+	server: {
+		port: 3001,
+	},
 });

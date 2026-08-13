@@ -1,17 +1,17 @@
 import { cn } from "@veloboard/ui/lib/utils";
-import * as React from "react";
+import type * as React from "react";
 
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <textarea
-      data-slot="textarea"
-      className={cn(
-        "flex field-sizing-content min-h-16 w-full resize-none rounded-none border border-input bg-transparent px-2.5 py-2 text-xs transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 md:text-xs dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className,
-      )}
-      {...props}
-    />
-  );
+	return (
+		<textarea
+			className={cn(
+				"field-sizing-content flex min-h-20 w-full resize-none rounded-md border border-hairline-strong bg-canvas px-4 py-3 text-ink text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-2 focus-visible:border-brand-blue focus-visible:ring-0 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:border-hairline dark:bg-canvas/10 dark:text-foreground dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:disabled:bg-muted/80",
+				className
+			)}
+			data-slot="textarea"
+			{...props}
+		/>
+	);
 }
 
 export { Textarea };

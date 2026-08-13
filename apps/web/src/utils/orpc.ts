@@ -8,69 +8,69 @@ import { env } from "@veloboard/env/web";
 import { toast } from "sonner";
 
 export function createQueryClient() {
-  return new QueryClient({
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        toast.error(`Error: ${error.message}`, {
-          action: {
-            label: "retry",
-            onClick: () => {
-              query.invalidate();
-            },
-          },
-        });
-      },
-    }),
-    defaultOptions: { queries: { staleTime: 60 * 1000 } },
-  });
+	return new QueryClient({
+		defaultOptions: { queries: { staleTime: 60 * 1000 } },
+		queryCache: new QueryCache({
+			onError: (error, query) => {
+				toast.error(`Error: ${error.message}`, {
+					action: {
+						label: "retry",
+						onClick: () => {
+							query.invalidate();
+						},
+					},
+				});
+			},
+		}),
+	});
 }
 
 function getServerUrl(url: string) {
-  const processEnv = (
-    globalThis as {
-      process?: { env?: Record<string, string | undefined> };
-    }
-  ).process?.env;
-  if (typeof window === "undefined" && processEnv?.SERVER_URL) {
-    return processEnv.SERVER_URL.endsWith("/")
-      ? processEnv.SERVER_URL.slice(0, -1)
-      : processEnv.SERVER_URL;
-  }
+	const processEnv = (
+		globalThis as {
+			process?: { env?: Record<string, string | undefined> };
+		}
+	).process?.env;
+	if (typeof window === "undefined" && processEnv?.SERVER_URL) {
+		return processEnv.SERVER_URL.endsWith("/")
+			? processEnv.SERVER_URL.slice(0, -1)
+			: processEnv.SERVER_URL;
+	}
 
-  const normalized = url.endsWith("/") ? url.slice(0, -1) : url;
+	const normalized = url.endsWith("/") ? url.slice(0, -1) : url;
 
-  if (!normalized.startsWith("/")) {
-    return normalized;
-  }
+	if (!normalized.startsWith("/")) {
+		return normalized;
+	}
 
-  if (typeof window !== "undefined") {
-    return `${window.location.origin}${normalized}`;
-  }
+	if (typeof window !== "undefined") {
+		return `${window.location.origin}${normalized}`;
+	}
 
-  const vercelUrl =
-    processEnv?.VERCEL_ENV === "production"
-      ? (processEnv?.VERCEL_PROJECT_PRODUCTION_URL ?? processEnv?.VERCEL_URL)
-      : (processEnv?.VERCEL_URL ?? processEnv?.VERCEL_PROJECT_PRODUCTION_URL);
-  if (vercelUrl) {
-    const origin = vercelUrl.startsWith("http") ? vercelUrl : `https://${vercelUrl}`;
-    return `${origin}${normalized}`;
-  }
+	const vercelUrl =
+		processEnv?.VERCEL_ENV === "production"
+			? (processEnv?.VERCEL_PROJECT_PRODUCTION_URL ?? processEnv?.VERCEL_URL)
+			: (processEnv?.VERCEL_URL ?? processEnv?.VERCEL_PROJECT_PRODUCTION_URL);
+	if (vercelUrl) {
+		const origin = vercelUrl.startsWith("http")
+			? vercelUrl
+			: `https://${vercelUrl}`;
+		return `${origin}${normalized}`;
+	}
 
-  return `http://localhost:3000${normalized}`;
+	return `http://localhost:3000${normalized}`;
 }
 const link = new RPCLink({
-  url: `${getServerUrl(env.VITE_SERVER_URL)}/rpc`,
-  fetch(url, options) {
-    return fetch(url, {
-      ...options,
-      credentials: "include",
-    });
-  },
+	fetch(url, options) {
+		return fetch(url, {
+			...options,
+			credentials: "include",
+		});
+	},
+	url: `${getServerUrl(env.VITE_SERVER_URL)}/rpc`,
 });
 
-const getORPCClient = () => {
-  return createORPCClient(link) as RouterClient<AppRouter>;
-};
+const getORPCClient = () => createORPCClient(link) as RouterClient<AppRouter>;
 
 export const client: RouterClient<AppRouter> = getORPCClient();
 
