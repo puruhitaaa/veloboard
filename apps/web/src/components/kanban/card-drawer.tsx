@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar } from "@veloboard/ui/components/avatar";
 import { Button } from "@veloboard/ui/components/button";
 import { Input } from "@veloboard/ui/components/input";
+import { Textarea } from "@veloboard/ui/components/textarea";
 import {
 	AlignLeft,
 	CheckSquare,
@@ -450,8 +451,8 @@ export function CardDrawer({
 							<AlignLeft className="size-4 text-slate" />
 							<span>Description</span>
 						</h4>
-						<textarea
-							className="w-full rounded-xl border border-hairline-strong bg-canvas p-3.5 text-ink text-sm placeholder:text-slate focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+						<Textarea
+							className="rounded-xl p-3.5"
 							onBlur={handleDescriptionBlur}
 							onChange={(e) => setDescription(e.target.value)}
 							placeholder="Add formatted Markdown acceptance criteria or implementation details..."

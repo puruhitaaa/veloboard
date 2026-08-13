@@ -5,6 +5,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@veloboard/ui/components/button";
+import { Textarea } from "@veloboard/ui/components/textarea";
 import { AlertTriangle, GripHorizontal, Plus, X } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
@@ -167,9 +168,9 @@ export function KanbanColumn({
 			<div className="mt-2 border-hairline-soft border-t pt-2">
 				{isAddingCard ? (
 					<form className="flex flex-col gap-2" onSubmit={handleCreateCard}>
-						<textarea
+						<Textarea
 							autoFocus
-							className="w-full resize-none rounded-lg border border-hairline-strong bg-white p-2.5 text-ink text-xs placeholder:text-slate focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+							className="min-h-16 rounded-lg p-2.5 text-xs"
 							onChange={(e) => setNewCardTitle(e.target.value)}
 							onKeyDown={(e) => {
 								if (e.key === "Enter" && !e.shiftKey) {
